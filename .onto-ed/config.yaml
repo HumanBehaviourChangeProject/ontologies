@@ -1,21 +1,17 @@
-full_name: HumanBehaviourChangeProject/ontologies
+short_name: BCIO
+full_name: Behaviour Change Intervention Ontology
+short_repository_name: BCIO
+full_repository_name: HumanBehaviourChangeProject/ontologies
+iri_prefix: http://humanbehaviourchange.org/ontology/
 id_digits: 7
-indexed_files:
-- Setting/bcio_setting.xlsx
-- ModeOfDelivery/bcio_mode_of_delivery.xlsx
-- Source/bcio_source.xlsx
-- MechanismOfAction/bcio_moa.xlsx
-- Behaviour/bcio_behaviour.xlsx
-- BehaviourChangeTechniques/bcto.xlsx
-- StyleOfDelivery/bcio_style.xlsx
-- Upper Level BCIO/inputs/.*\.xlsx
-readonly_files:
-  "Population/BCIO_Population_Expanded.xlsx": "This file is generated automatically from BCIO_Population.xlsx"
 main_branch: master
+readonly_files:
+  Population/BCIO_Population_Expanded.xlsx: This file is generated automatically from BCIO_Population.xlsx
 prefixes:
   ADDICTO: http://addictovocab.org/ADDICTO_
   APOLLO_SV: http://purl.obolibrary.org/obo/APOLLO_SV_
   BCIO: http://humanbehaviourchange.org/ontology/BCIO_
+  BCIOR: http://humanbehaviourchange.org/ontology/BCIOR_
   BFO: http://purl.obolibrary.org/obo/BFO_
   CHEBI: http://purl.obolibrary.org/obo/CHEBI_
   CHMO: http://purl.obolibrary.org/obo/CHMO_
@@ -51,9 +47,6 @@ prefixes:
   SIO: http://semanticscience.org/resource/SIO_
   STATO: http://purl.obolibrary.org/obo/STATO_
   UBERON: http://purl.obolibrary.org/obo/UBERON_
-release_file: Upper%20Level%20BCIO/bcio.owl
-release_script_path: .onto-ed/release_script.json
-short_name: BCIO
 subontologies:
   bcto:
     excel_file: BehaviourChangeTechniques/bcto.xlsx
@@ -76,3 +69,197 @@ subontologies:
   style:
     excel_file: StyleOfDelivery/bcio_style.xlsx
     release_file: StyleOfDelivery/bcio_style.owl
+external:
+  sources:
+  - Upper Level BCIO/inputs/BCIO_External_Imports.xlsx
+  target: Upper Level BCIO/bcio_external.owl
+  renameTermFile: Upper Level BCIO/inputs/BCIO_External_Imports_New_Labels.csv
+  addParentsFile: Upper Level BCIO/inputs/BCIO_External_Imports_New_Parents.csv
+files:
+  bcio:
+    sources:
+    - Setting/bcio_setting.owl
+    - ModeOfDelivery/bcio_mode_of_delivery.owl
+    - Source/bcio_source.owl
+    - MechanismOfAction/bcio_moa.owl
+    - Behaviour/bcio_behaviour.owl
+    - BehaviourChangeTechniques/bcto.owl
+    - StyleOfDelivery/bcio_style.owl
+    - Engagement/bcio_engagement.owl
+    target:
+      file: bcio.owl
+      iri: http://humanbehaviourchange.org/ontology/bcio.owl
+      ontology_annotations:
+        dc:title: Behaviour Change Intervention Ontology
+        rdfs:comment: The Behaviour Change Intervention Ontology (BCIO) is an ontology for all aspects of human behaviour
+          change interventions and their evaluation. It is being developed as a part of the Human Behaviour Change Project
+          (http://www.humanbehaviourchange.org). The BCIO is developed across several modules. This ontology file contains
+          the merged version of the BCIO, encompassing the upper level and the modules for Setting, Mode of Delivery, Style
+          of Delivery, Source, Mechanisms of Action, Behaviour and Behaviour Change Techniques. Additional modules will be
+          added soon.
+  bcio_behaviour:
+    sources:
+    - Behaviour/bcio_behaviour.xlsx
+    - file: Behaviour/bcio_behaviour_rels.xlsx
+      type: relations
+    target: Behaviour/bcio_behaviour.owl
+    needs:
+    - bcio_population
+    - upper
+  bcio_engagement:
+    sources:
+    - Engagement/BCIO_Engagement.xlsx
+    target: Engagement/bcio_engagement.owl
+    needs:
+    - upper
+  bcio_moa:
+    sources:
+    - MechanismOfAction/bcio_moa.xlsx
+    target:
+      file: MechanismOfAction/bcio_moa.owl
+      iri: http://humanbehaviourchange.org/ontology/MechanismOfAction/bcio_moa.owl
+    needs:
+    - bcio_behaviour
+    - bcio_population
+    - upper
+  bcio_mode_of_delivery:
+    sources:
+    - ModeOfDelivery/bcio_mode_of_delivery.xlsx
+    target: ModeOfDelivery/bcio_mode_of_delivery.owl
+    needs:
+    - upper
+  bcio_population:
+    sources:
+    - Population/BCIO_Population_Expanded.xlsx
+    target:
+      file: Population/bcio_population.owl
+      iri: http://humanbehaviourchange.org/ontology/Population/bcio_population.owl
+    needs:
+    - upper
+  bcio_schedule:
+    sources:
+    - Schedule/BCIO_Schedule.xlsx
+    target:
+      file: Schedule/bcio_schedule.owl
+      iri: http://humanbehaviourchange.org/ontology/Schedule/bcio_schedule.owl
+    needs:
+    - upper
+  bcio_setting:
+    sources:
+    - Setting/bcio_setting.xlsx
+    target: Setting/bcio_setting.owl
+    needs:
+    - upper
+  bcio_source:
+    sources:
+    - Source/bcio_source.xlsx
+    target: Source/bcio_source.owl
+    needs:
+    - upper
+  bcio_style:
+    sources:
+    - StyleOfDelivery/bcio_style.xlsx
+    target: StyleOfDelivery/bcio_style.owl
+    needs:
+    - upper
+    - bcio_behaviour
+    - bcio_population
+  bcto:
+    sources:
+    - BehaviourChangeTechniques/bcto.xlsx
+    target: BehaviourChangeTechniques/bcto.owl
+    needs:
+    - upper
+  upper:
+    sources:
+    - Upper Level BCIO/inputs/BCIO_Upper_Defs.xlsx
+    - file: Upper Level BCIO/inputs/BCIO_Upper_Rels.xlsx
+      type: relations
+    target: Upper Level BCIO/bcio_upper_level.owl
+build_configurations:
+- name: release
+  stages:
+  - name: PREPARATION
+  - name: EXTERNAL_IMPORTS
+    args:
+      use_existing_file: true
+  - name: VALIDATION
+  - name: EXCEL2OWL
+  - name: MERGE
+  - name: HIERARCHICAL_SPREADSHEETS
+    args:
+      included_files:
+      - bcio_setting
+      - bcio_mode_of_delivery
+      - bcio_source
+      - bcio_moa
+      - bcio_behaviour
+      - bcto
+      - bcio_style
+      - bcio_population
+      - bcio_engagement
+      - bcio_schedule
+  - name: ANNOTATION_SHEETS
+    args:
+      included_files:
+      - bcio_mode_of_delivery
+      - bcio_population
+      - bcio_setting
+      - bcio_source
+      - bcio_moa
+      - bcto
+      - bcio_style
+      - bcio_behaviour
+      - bcio_engagement
+      intro_sheet: BCIO_Data_extraction_template_intro.xlsx
+      sheets:
+        bcio_mode_of_delivery:
+          name: Mode of Delivery Ontology
+          color: 4472C4
+        bcio_population:
+          name: Intervention Population Ontology
+          color: ED7D31
+        bcio_setting:
+          name: Intervention Setting Ontology
+          color: A5A5A5
+        bcio_source:
+          name: Intervention Source Ontology
+          color: FFC000
+        bcio_moa:
+          name: Mechanism of Action Ontology
+          color: FF66CC
+        bcto:
+          name: BCT Ontology
+          color: 5B9BD5
+        bcio_style:
+          name: Style of Delivery Ontology
+          color: 7030A0
+        bcio_behaviour:
+          name: Human Behaviour Ontology
+          color: 0066FF
+        bcio_engagement:
+          name: Engagement
+          color: 70AD47
+      arms:
+      - Intervention
+      - Comparator
+      annotation_columns:
+      - Entity present
+      - Evidence
+  - name: HUMAN_VERIFICATION
+  - name: BCIO_SEARCH
+    args:
+      included_files:
+      - upper
+      - bcio_setting
+      - bcio_mode_of_delivery
+      - bcio_source
+      - bcio_moa
+      - bcio_behaviour
+      - bcto
+      - bcio_style
+      - bcio_population
+      - bcio_engagement
+      - bcio_schedule
+  - name: GITHUB_PUBLISH
+  - name: CLEANUP
